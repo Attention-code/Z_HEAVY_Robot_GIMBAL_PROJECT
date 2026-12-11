@@ -1,0 +1,77 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "OpenOCD: Debug",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.getLaunchTargetPath}",
+            "request": "launch",
+            "type": "cortex-debug",
+            "servertype": "openocd",
+            "configFiles": [
+                "openocd.cfg"
+            ],
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 20
+            },
+            // RTT 日志：F5 启动后自动订阅通道 0，输出到 OUTPUT 面板的 "RTT Log"
+            // 以及调试控制台。address 用 auto，靠 ELF 里的 _SEGGER_RTT 符号定位。
+            // 通道 1~8 是 bsp_log_plot 的波形数据（每通道 4 字节 IEEE754 float），
+            // 用 graph 解码器订阅并在 graphConfig 中绘制。
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "decoders": [
+                    {
+                        "port": 0,
+                        "type": "console",
+                        "label": "RTT Log",
+                        "encoding": "utf-8",
+                        "showOnStart": true,
+                        "showInDebugConsole": true,
+                        "color": "#4EC9B0"
+                    },
+                    { "port": 1, "type": "graph", "graphId": "pit_tgt",  "encoding": "float" },
+                    { "port": 2, "type": "graph", "graphId": "pit_ang",  "encoding": "float" },
+                    { "port": 3, "type": "graph", "graphId": "pit_gyro", "encoding": "float" },
+                    { "port": 4, "type": "graph", "graphId": "spd_set",  "encoding": "float" },
+                    { "port": 5, "type": "graph", "graphId": "out_tq",   "encoding": "float" },
+                    { "port": 6, "type": "graph", "graphId": "grav_ff",  "encoding": "float" },
+                    { "port": 7, "type": "graph", "graphId": "dm_vel",   "encoding": "float" },
+                    { "port": 8, "type": "graph", "graphId": "dm_tq",    "encoding": "float" }
+                ]
+            },
+            // RTT 实时波形: 上图角度环(tgt/ang) 下图速度环内部量
+            "graphConfig": [
+                {
+                    "type": "realtime",
+                    "label": "Pitch Angle Loop",
+                    "timespan": 5,
+                    "minimum": -45,
+                    "maximum": 55,
+                    "plots": [
+                        { "graphId": "pit_tgt", "label": "tgt[deg]", "color": "#f14c4c" },
+                        { "graphId": "pit_ang", "label": "ang[deg]", "color": "#569cd6" }
+                    ]
+                },
+                {
+                    "type": "realtime",
+                    "label": "Pitch Speed Loop",
+                    "timespan": 5,
+                    "minimum": -55,
+                    "maximum": 55,
+                    "plots": [
+                        { "graphId": "pit_gyro", "label": "gyro[deg/s]", "color": "#4ec9b0" },
+                        { "graphId": "spd_set",  "label": "spdSet[deg/s]", "color": "#dcdcaa" },
+                        { "graphId": "out_tq",   "label": "tq[N.m]", "color": "#c586c0" },
+                        { "graphId": "grav_ff",  "label": "ff[N.m]", "color": "#ce9178" },
+                        { "graphId": "dm_vel",   "label": "dmVel[rad/s]", "color": "#9cdcfe" },
+                        { "graphId": "dm_tq",    "label": "dmTq[N.m]", "color": "#808080" }
+                    ]
+                }
+            ],
+            "preLaunchTask": "CMake: build"
+        }
+    ]
+}
